@@ -25,7 +25,10 @@ LEDGER_FILE="${VAL_DIR}/findings.jsonl"
 DISPOSITIONS_FILE="${VAL_DIR}/dispositions.json"
 
 CODEX_MODEL="${CODEX_MODEL:-codex-mini-latest}"
-TIMEOUT="${TIMEOUT_SECONDS:-90}"
+# 300s default — a full-diff impl review with a reasoning model (gpt-5.5) plus
+# structured-output schema regularly exceeds 90s and returned codex_failure on
+# the first attempt. Override with TIMEOUT_SECONDS for very large diffs.
+TIMEOUT="${TIMEOUT_SECONDS:-300}"
 MAX_ROUNDS="${MAX_ROUNDS:-2}"
 SEQ_FILE="${VAL_DIR}/.ledger_seq"
 
