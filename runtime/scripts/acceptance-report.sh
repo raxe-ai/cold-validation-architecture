@@ -48,6 +48,16 @@ if [ -f "${VAL_DIR}/latest-impl/final.json" ]; then
 fi
 
 # ---------------------------------------------------------------------------
+# Plan-hash anchor for the per-project pre-commit hook, which greps this report
+# for sha256(.claude/plan.md)[:12] to prove the report matches the committed
+# plan. Emitting it here removes the manual-append workaround. Computation must
+# match the hook exactly: `sha256sum "$PLAN" | cut -d' ' -f1 | cut -c1-12`.
+# ---------------------------------------------------------------------------
+PLAN_FILE=".claude/plan.md"
+PLAN_HASH=""
+[ -f "$PLAN_FILE" ] && PLAN_HASH=$(sha256sum "$PLAN_FILE" | cut -d' ' -f1 | cut -c1-12)
+
+# ---------------------------------------------------------------------------
 # Compute finding counts from ledger (effective state = latest per fingerprint)
 # ---------------------------------------------------------------------------
 OPEN_BLOCKING=0
@@ -125,6 +135,13 @@ fi
         echo "No open findings. All blocking items resolved."
     fi
     echo ""
+
+    # Plan-hash anchor — the per-project pre-commit hook greps for this exact
+    # 12-char prefix to verify the report matches the committed .claude/plan.md.
+    if [ -n "$PLAN_HASH" ]; then
+        echo "Plan hash prefix: ${PLAN_HASH}"
+        echo ""
+    fi
 
     echo "## Finding breakdown"
     echo ""
